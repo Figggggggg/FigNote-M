@@ -1,6 +1,6 @@
 # 交付基线（Delivery Baseline）— R-020 准入五问
 
-仓库：Multica-demo｜校准日期：2026-12-04｜阶段：Stage 1 工程底座（`feat/repo-baseline`）
+仓库：Multica-demo｜校准日期：2026-12-04｜阶段：Stage 2 记事本核心功能（`feat/notepad-demo`）
 栈判定首行：`Next.js@16.5.0 / Tailwind@4.3.5 / HeroUI@3.2.8`
 
 本文件按 `R-020` 逐条回答仓库准入五问。换仓库或栈升级时**答案必须重写**，不要复制其他仓库的结论。
@@ -23,8 +23,8 @@ pnpm dev            # 开发服务，http://localhost:3100
 
 | 类型 | 命令 | 框架 | 覆盖范围 |
 |---|---|---|---|
-| 单测（纳入 `verify`） | `pnpm test`（监听模式 `pnpm test:watch`） | Vitest 5.1.2 + @testing-library/react 16.3.3 + jsdom 31.0.1 | `src/**/*.test.{ts,tsx}`；当前 1 条 `src/components/welcome-card.test.tsx` 验证 HeroUI 渲染与客户端交互 |
-| e2e（不进 `verify`） | `pnpm test:e2e` | Playwright 1.65.2（chromium） | `e2e/`；当前 1 条 `e2e/smoke.spec.ts` 验证首页 200、h1、HeroUI 样式可见、点击交互与控制台无报错 |
+| 单测（纳入 `verify`） | `pnpm test`（监听模式 `pnpm test:watch`） | Vitest 5.1.2 + @testing-library/react 16.3.3 + jsdom 31.0.1 | `src/**/*.test.{ts,tsx}`；当前 40 条：`src/lib/*.test.ts`（存储读写/损坏恢复/写入异常/种子重置、排序搜索筛选、主题）+ `src/components/notepad/notepad-app.test.tsx`（主流程交互） |
+| e2e（不进 `verify`） | `pnpm test:e2e` | Playwright 1.65.2（chromium） | `e2e/`；当前 1 条 `e2e/smoke.spec.ts` 验证首页 200、h1、搜索框/新建按钮可见、4 条种子笔记渲染、控制台无报错 |
 
 - e2e 的 `webServer` 会自动执行 `pnpm dev` 并等待 `http://localhost:3100`（本地已启动则复用；CI 不复用）。首次运行前执行 `pnpm exec playwright install chromium`。
 - **e2e 用例的编写与维护归质量审查小队（R-031）**；功能落地阶段只需保证框架可运行（R-007）。
@@ -52,16 +52,14 @@ pnpm run verify     # = lint && typecheck && test && build
 
 ## 5. 种子数据怎么来、怎么重置
 
-- **当前阶段（Stage 1）无业务数据、无种子数据**：首页是工程底座自检占位页，不读写 `localStorage`。
-- **Stage 2 约定**（来自父 issue 轻契约，落地时按此实现，如需调整先回报技术负责人）：
-  - 笔记存储 key：`multica-demo:notes:v1`；主题 key：`multica-demo:theme:v1`。
-  - 首次访问（无本地记录）自动写入 3~4 条种子笔记（覆盖置顶、多标签、中英文与较长文本），种子常量放在 `src/lib/`（如 `src/lib/seed-notes.ts`）。
-  - 重置方式（两选一，Stage 2 必须至少提供第 1 种）：
-    1. UI 入口「重置示例数据」（需二次确认，恢复为种子数据）；
-    2. 开发/验收手工重置：浏览器 DevTools → Application → Local Storage 删除 `multica-demo:notes:v1`（或执行 `localStorage.removeItem('multica-demo:notes:v1')`）后刷新。
-- 本文件在 Stage 2 落地后更新第 5 问的实际文件路径与命令。
-
----
+- **种子常量**：`src/lib/seed-notes.ts` 的 `createSeedNotes()`，生成 4 条示例笔记（覆盖置顶、多标签、中英文与较长文本），时间以调用时刻为基准回溯，保证排序与“相对时间”可读。
+- **首次写入**：`src/lib/note-storage.ts` 的 `loadNotes()` 在 `multica-demo:notes:v1` 不存在时自动写入种子数据（`seeded: true`）。
+- **重置方式**（两种都可用）：
+  1. UI 入口「重置示例数据 / 恢复示例数据」：HeroUI `AlertDialog` 二次确认，覆盖当前所有笔记后恢复 4 条种子笔记；
+  2. 手工：DevTools → Application → Local Storage 删除 `multica-demo:notes:v1`（或执行 `localStorage.removeItem('multica-demo:notes:v1')`）后刷新。
+- **主题偏好**：`multica-demo:theme:v1`（`'light' | 'dark'`），由 `src/lib/theme.ts` 读写；无记录时跟随系统 `prefers-color-scheme`。
+- **损坏与写入失败**：`src/lib/note-storage.ts` 捕获 JSON 解析损坏、结构/版本不符与写入异常（含 `QuotaExceededError`），返回结构化错误；错误态提供「重试读取 / 重试保存」与「重置示例数据」，不暴露堆栈。
+- **单测覆盖**：`src/lib/note-storage.test.ts`、`src/lib/notes.test.ts`、`src/lib/theme.test.ts`。
 
 ## 6. 已知环境注意事项
 

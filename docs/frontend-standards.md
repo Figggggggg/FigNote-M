@@ -20,7 +20,7 @@
 | 组件方案（B0 判定结论） | `package.json` + `src/app/globals.css` | HeroUI v3（`@heroui/react` 3.2.8 + `@heroui/styles` 3.2.8），**无 Provider** |
 | 变体与类名合并 | `package.json` | `tailwind-variants` 4.1.0（HeroUI 组件变体体系，统一入口） |
 | 动画能力 | `package.json` + `@heroui/styles` | 无独立动画库；HeroUI v3 内置 CSS 动效（`@heroui/styles` 带入 `tw-animate-css`） |
-| 主题切换方式 | `src/app/layout.tsx` + `@heroui/styles` 变量定义 | `html` 的 `class="dark"` + `data-theme="dark"`（Stage 1 固定 `data-theme="light"`） |
+| 主题切换方式 | `src/app/layout.tsx` + `@heroui/styles` 变量定义 | `html` 的 `class="dark"` + `data-theme="dark"` 同步切换；首屏由 layout 内联脚本应用（Stage 2 已实现切换） |
 | 全局 Provider | `src/app/layout.tsx` | 无（HeroUI v3 不需要 Provider） |
 | 字体 | `src/app/layout.tsx` | Tailwind 默认 `font-sans`（系统字体栈），未引入外部字体加载 |
 | 图标 | `package.json` | `lucide-react` 1.87.0 |
@@ -40,22 +40,32 @@
 ```
 src/
   app/
-    layout.tsx          # 根布局（服务端组件，唯一 <html>/<body>）
-    page.tsx            # 路由 / 的服务端外壳
-    globals.css         # 全局样式入口（Tailwind + HeroUI 导入顺序在此固定）
+    layout.tsx          # 根布局（服务端组件，唯一 <html>/<body>，首屏主题内联脚本）
+    page.tsx            # 路由 / 的服务端外壳（渲染 NotepadApp）
+    globals.css         # 全局样式入口（Tailwind + HeroUI 导入顺序、dark 变体、touch-target）
     favicon.ico
   components/
-    welcome-card.tsx    # 'use client' 叶子组件（HeroUI Card + Button 占位）
-    welcome-card.test.tsx
+    notepad/            # 'use client' 工作台（Stage 2）
+      notepad-app.tsx   # 状态编排：加载 / 错误 / 就绪、防抖自动保存、删除与重置确认
+      note-list-panel.tsx / note-list-item.tsx
+      note-editor.tsx / tag-editor.tsx
+      notepad-skeleton.tsx / notepad-error.tsx / empty-state.tsx
+      save-status.tsx / theme-toggle.tsx / confirm-dialog.tsx
+      notepad-app.test.tsx
+  lib/
+    notes.ts            # Note 模型与纯函数（标签归一化、排序、搜索/筛选、时间格式化）
+    seed-notes.ts       # 种子笔记生成（首次访问与重置共用）
+    note-storage.ts     # localStorage 封装（结构化结果、损坏与写入异常处理）
+    theme.ts            # 主题读写与 DOM 应用
+    *.test.ts
 e2e/
   smoke.spec.ts         # Playwright 冒烟用例（审查线在此继续扩展）
 docs/                   # 准入与校准文档
-public/                 # 静态资源
 ```
 
-- 默认服务端组件；只有需要 state、effect、浏览器 API、交互事件时才下沉为客户端组件，并放到最小的叶子组件（现有示例：`src/components/welcome-card.tsx`，`src/app/page.tsx` 保持服务端）。
-- 首屏数据在本阶段无服务端数据源（纯本地 `localStorage`）；Stage 2 的笔记数据只在客户端读取，避免 `useEffect` 拉首屏接口的写法。
-- 新页面落位 `src/app/<route>/page.tsx`；新业务组件落位 `src/components/<feature>/`；跨页纯逻辑与存储层落位 `src/lib/`（Stage 2 新增）。
+- 默认服务端组件；只有需要 state、effect、浏览器 API、交互事件时才下沉为客户端组件，并放到最小的叶子组件（现有示例：`src/components/notepad/notepad-app.tsx` 为客户端根，`src/app/page.tsx` 保持服务端）。
+- 首屏数据无服务端数据源（纯本地 `localStorage`）；笔记数据在客户端挂载后读取，挂载前渲染与就绪态结构一致的骨架屏。
+- 新页面落位 `src/app/<route>/page.tsx`；新业务组件落位 `src/components/<feature>/`；跨页纯逻辑与存储层落位 `src/lib/`。
 - 基础组件目录：**无自建基础组件目录**，基础组件全部来自 HeroUI v3（`@heroui/react`）。
 
 ### 1.1 生成代码豁免与存量代码边界（本仓库对象与清单）
@@ -75,20 +85,20 @@ public/                 # 静态资源
 - token 定义位置：`node_modules/@heroui/styles`（`dist/themes/default/variables.css` 定义 `--background` / `--foreground` / `--surface*` / `--accent` / `--muted` / `--border` / `--success` / `--danger` 等，`dist/themes/shared/theme.css` 映射为 Tailwind `@theme`）。仓库内**不覆盖任何色值**，`src/app/globals.css` 只保留两行 `@import`。
 - 变量命名规则（仓库现状）：无后缀 = 背景/填充色（`--accent`、`--surface`），`-foreground` = 其上的文字色（`--accent-foreground`、`--surface-foreground`）；`--muted` 为次要文字色。
 - 变量到工具类的映射位置：由 `@heroui/styles` 的 `@theme inline` 统一提供，组件里只写工具类：`bg-background`、`text-foreground`、`text-muted`、`bg-surface`、`bg-surface-secondary`、`border-border`、`text-accent`、`text-success`、`text-danger`。
-- 深色模式切换方式：`html` 上切换 `class="dark"` 与 `data-theme="dark"`（两处同步）；Stage 2 实现切换入口，Stage 1 固定浅色。
+- 深色模式切换方式：`html` 上切换 `class="dark"` 与 `data-theme="dark"`（两处同步，同时更新 `color-scheme`）；工具栏右侧 `ThemeToggle` 为入口，首屏由 layout 内联脚本应用，`<html>` 带 `suppressHydrationWarning`。
 - 语义 token 的使用纪律（禁止裸色值、色值只出现在主题文件、新增语义色先加 token、浅色/深色两套各验一次）见 fig-web-frontend-baseline skill B5。
 
 ## 3. 间距、尺寸与触控（本仓库档位与决定）
 
 - 手写代码只用 Tailwind v4 默认间距阶梯（`--spacing: 0.25rem`，即 1 = 4px；常用 `gap-2` / `gap-3` / `px-4` / `py-12`）；禁止任意值（`p-[13px]` 一类）；确实需要新档位，先提案加 token。
-- **页面容器**：统一 `mx-auto w-full` + 一个 `max-w-*` + 一套横向 gutter；当前基准 = `max-w-3xl` + `px-4`（`src/app/page.tsx`），新页面复用同一组合。
+- **页面容器**：统一 `mx-auto w-full` + 一个 `max-w-*` + 一套横向 gutter；内容页基准 = `max-w-3xl` + `px-4`，双栏工作台基准 = `max-w-6xl` + `px-4`（`src/components/notepad/notepad-app.tsx`）。
 - **触控目标的仓库决定**（通用判定口径见 fig-web-frontend-baseline skill B3）：
   - 移动端判定：视口宽度 < 768px 或 `pointer: coarse`，命中其一即按移动端判定。
   - 覆盖范围：所有主要操作按钮与图标按钮（新建 / 删除 / 置顶 / 主题切换 / 保存等）。
-  - 移动端合规机制：唯一允许伪元素热区外扩——控件加 `relative` + `after:absolute after:content-['']`，外扩量 = (44 − 短边)/2；父级不得 `overflow-hidden` 裁掉伪元素。
+  - 移动端合规机制：唯一允许伪元素热区外扩——控件加 `relative` + `after:absolute after:content-['']`，外扩量 = (44 − 短边)/2；父级不得 `overflow-hidden` 裁掉伪元素。仓库已封装为 `@utility touch-target`（`src/app/globals.css`，40px → 44px，判定口径 = 视口 < 768px 或 `pointer: coarse`），主操作按钮直接加 `touch-target` 类。
   - 桌面端：沿用 HeroUI 现有尺寸（满足 WCAG 2.2 AA 最小 24×24）。
   - 不新增尺寸 variant；HeroUI 默认 `sm / md / lg` 已覆盖。
-  - **Stage 1 现状**：占位页只有一个 HeroUI `md` 按钮（约 40px 高），未做移动端 44px 外扩；Stage 2 的第一个主操作必须按上述机制补齐（已列入交接粗糙点）。
+  - **Stage 2 现状**：新建 / 删除 / 置顶 / 主题切换 / 返回等按钮均已加 `touch-target`；桌面端保持 HeroUI 默认尺寸。
 
 ## 4. 字号阶梯与字体（本仓库档位）
 
@@ -114,13 +124,17 @@ public/                 # 静态资源
 
 见 fig-web-frontend-baseline skill B2（七种状态表与最低要求；缺失即视为功能未完成）。
 
-Stage 1 占位页为静态自检页，不涉及业务空/加载/错误态；**Stage 2 必须在主工作台覆盖空 / 加载 / 错误三状态**（R-004）。
+Stage 2 主工作台已覆盖空 / 加载 / 错误三状态（R-004）：
+
+- 加载：`src/components/notepad/notepad-skeleton.tsx`（与就绪态同结构，避免跳动）；
+- 空：无笔记与筛选/搜索无结果两种文案 + 主操作（`note-list-panel.tsx`）；
+- 错误：存储不可用 / 数据损坏 / 写入失败（`notepad-error.tsx` 与保存失败横幅），提供重试与重置入口，不暴露堆栈。
 
 ## 8. 响应式
 
 见 fig-web-frontend-baseline skill B3（移动优先、375 / 768 / 1280 三档验证、无横向滚动、表格窄屏降级、安全区、`100dvh`）。
 
-Stage 1 已验证：1280 与 375 视口均无横向滚动（`scrollWidth === innerWidth`）。
+Stage 2 已验证：1280 与 375 视口均无横向滚动（`scrollWidth === innerWidth`）；< 768px 时列表与编辑器单栏切换（返回按钮回到列表）。
 
 ## 9. 动效（本仓库动画能力）
 
@@ -153,7 +167,7 @@ Stage 1 已验证：1280 与 375 视口均无横向滚动（`scrollWidth === inn
 
 ## 附录 A：当前栈事实（不要当成长期约定，栈变了就改）
 
-校准日期：2026-12-04｜校准对象：Multica-demo @ `feat/repo-baseline`（Stage 1 底座）
+校准日期：2026-12-04｜校准对象：Multica-demo @ `feat/notepad-demo`（Stage 2 核心功能）
 
 | 项目 | 事实 | 证据 |
 |---|---|---|
