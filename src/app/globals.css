@@ -1,8 +1,29 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
+/* 深色模式以 html 的 class 为准（与 HeroUI v3 的 .dark 选择器一致），不跟随媒体查询。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * 本仓库只使用 HeroUI v3 的语义 token（背景 / 前景 / surface / accent / border 等），
  * 不在此处覆盖色值；主题变量由 @heroui/styles 提供，深色模式通过 html 的 .dark /
  * data-theme="dark" 切换。
  */
+
+/*
+ * 移动端触控热区外扩（docs/frontend-standards.md §3）：
+ * 控件短边不足 44px 时，用伪元素向四周扩 2px（40px → 44px），
+ * 判定口径 = 视口 < 768px 或 pointer: coarse。
+ * 父级不要加 overflow-hidden 裁掉伪元素。
+ */
+@utility touch-target {
+  position: relative;
+
+  @media (max-width: 767px), (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.125rem;
+    }
+  }
+}
