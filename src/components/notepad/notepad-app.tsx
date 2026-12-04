@@ -70,11 +70,11 @@ function SaveErrorBanner({ error, onRetry }: SaveErrorBannerProps) {
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center gap-2 rounded-2xl bg-danger-soft px-3 py-2 text-sm text-danger-soft-foreground"
+      className="flex shrink-0 flex-wrap items-center gap-2 rounded-2xl border border-danger/20 bg-danger-soft px-3 py-2 text-sm text-danger-soft-foreground"
     >
       <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
       <span className="min-w-0 flex-1">{error.message}</span>
-      <Button size="sm" variant="danger-soft" onPress={onRetry} className="touch-target">
+      <Button size="sm" variant="danger-soft" onPress={onRetry} className="hit-area-44 shrink-0">
         重试保存
       </Button>
     </div>
@@ -343,24 +343,28 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
 
   return (
     <>
-      <div className="flex min-h-dvh flex-col bg-background text-foreground md:h-dvh md:overflow-hidden">
-        <header className="shrink-0 border-b border-border bg-surface">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-            <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
-                <NotebookPen aria-hidden="true" className="size-5" />
+      <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
+        <header className="shrink-0 safe-pt border-b border-border bg-surface">
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 sm:py-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-soft-foreground sm:size-9 sm:rounded-2xl">
+                <NotebookPen aria-hidden="true" className="size-4 sm:size-5" />
               </span>
               <div className="min-w-0">
-                <h1 className="truncate text-base font-semibold">Multica 记事本</h1>
-                <p className="hidden text-xs text-muted sm:block">
+                <h1 className="truncate text-base font-semibold tracking-tight">Multica 记事本</h1>
+                <p className="hidden text-xs text-muted md:block">
                   本地优先 · 自动保存到浏览器
                 </p>
               </div>
             </div>
-            <div className="ms-auto flex items-center gap-1.5 sm:ms-0">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <SaveStatus status={saveStatus} />
               <ThemeToggle />
-              <Button onPress={handleCreateNote} className="touch-target">
+              <Button
+                size="sm"
+                onPress={handleCreateNote}
+                className="hit-area-44 shrink-0 px-3 sm:h-10 sm:px-4"
+              >
                 <Plus aria-hidden="true" />
                 新建笔记
               </Button>
@@ -368,17 +372,17 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-4 py-4 md:min-h-0">
+        <main className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-3 px-4 py-3 safe-pb md:py-4">
           {saveError ? (
             <SaveErrorBanner error={saveError} onRetry={handleRetrySave} />
           ) : null}
 
-          <div className="flex flex-1 flex-col gap-4 md:min-h-0 md:flex-row">
+          <div className="flex min-h-0 flex-1 flex-col gap-4 md:flex-row">
             <div
               role="region"
               aria-label="笔记列表"
               className={cn(
-                "w-full min-w-0 md:h-full md:w-80 md:shrink-0 lg:w-96",
+                "h-full min-h-0 w-full min-w-0 md:w-80 md:shrink-0 lg:w-96",
                 mobileView === "editor" && "hidden md:block",
               )}
             >
@@ -403,7 +407,7 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
               role="region"
               aria-label="笔记编辑器"
               className={cn(
-                "min-w-0 flex-1 md:h-full",
+                "h-full min-h-0 min-w-0 flex-1",
                 mobileView === "list" && "hidden md:block",
               )}
             >

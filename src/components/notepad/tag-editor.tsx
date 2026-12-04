@@ -42,22 +42,34 @@ export function TagEditor({ tags, onChange }: TagEditorProps) {
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium">标签</span>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-muted">标签</span>
+        <p
+          aria-live="polite"
+          className={cn("text-xs tabular-nums", notice ? "text-danger" : "text-muted")}
+        >
+          {notice ?? `已使用 ${tags.length}/${MAX_TAGS_PER_NOTE} 个标签`}
+        </p>
+      </div>
 
       {tags.length > 0 ? (
         <TagGroup
           aria-label="已添加的标签"
           selectionMode="none"
-          size="sm"
+          size="md"
           onRemove={(keys) => onChange(tags.filter((tag) => !keys.has(tag)))}
         >
-          <TagGroup.List>
+          <TagGroup.List className="gap-2.5 py-0.5">
             {tags.map((tag) => (
               <Tag key={tag} id={tag} textValue={tag} className="max-w-full">
                 <span className="truncate" title={tag}>
                   {tag}
                 </span>
+                <Tag.RemoveButton
+                  aria-label={`移除标签：${tag}`}
+                  className="hit-area-44 z-10"
+                />
               </Tag>
             ))}
           </TagGroup.List>
@@ -66,19 +78,21 @@ export function TagEditor({ tags, onChange }: TagEditorProps) {
         <p className="text-xs text-muted">暂无标签。</p>
       )}
 
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex items-end gap-2">
         <TextField
+          variant="secondary"
           value={draft}
           onChange={(value) => {
             setDraft(value);
             setNotice(null);
           }}
           isDisabled={isFull}
-          className="min-w-40 flex-1"
+          className="min-w-0 flex-1"
         >
           <Label className="text-xs text-muted">新增标签（回车添加）</Label>
           <Input
             placeholder={isFull ? "已达到标签上限" : "例如：工作"}
+            enterKeyHint="done"
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();
@@ -91,19 +105,12 @@ export function TagEditor({ tags, onChange }: TagEditorProps) {
           variant="secondary"
           isDisabled={isFull}
           onPress={commitDraft}
-          className="touch-target"
+          className="hit-area-44 shrink-0"
         >
           <Plus aria-hidden="true" />
           添加
         </Button>
       </div>
-
-      <p
-        aria-live="polite"
-        className={cn("text-xs", notice ? "text-danger" : "text-muted")}
-      >
-        {notice ?? `已使用 ${tags.length}/${MAX_TAGS_PER_NOTE} 个标签`}
-      </p>
     </div>
   );
 }

@@ -22,10 +22,11 @@ export function ThemeToggle() {
   return (
     <Button
       isIconOnly
+      size="sm"
       variant="ghost"
       aria-label="切换浅色 / 深色主题"
       onPress={handlePress}
-      className="touch-target"
+      className="hit-area-44 shrink-0 text-muted hover:text-foreground sm:size-10"
     >
       <Moon aria-hidden="true" className="dark:hidden" />
       <Sun aria-hidden="true" className="hidden dark:block" />

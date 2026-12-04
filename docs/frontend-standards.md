@@ -1,7 +1,7 @@
 # 前端规范（Frontend Standards）— 仓库校准层
 
 适用技术栈：**Next.js（App Router）+ Tailwind CSS v4 + HeroUI v3**
-版本：v0.1（2026-12-04）
+版本：v0.2（2026-12-04）
 维护人：技术负责人｜执行：前端工程师、全栈工程师
 
 **判据关系**：通用基线 = workspace skill `fig-web-frontend-baseline`（B1 ~ B11，栈无关）；本文件 = 本仓库校准层，只存**本仓库事实与栈专属写法**（版本结论、token 名与档位值、目录约定、豁免对象、存量冲突）。两者冲突时**以仓库事实为准**，并回哺基线修订。
@@ -42,7 +42,7 @@ src/
   app/
     layout.tsx          # 根布局（服务端组件，唯一 <html>/<body>，首屏主题内联脚本）
     page.tsx            # 路由 / 的服务端外壳（渲染 NotepadApp）
-    globals.css         # 全局样式入口（Tailwind + HeroUI 导入顺序、dark 变体、touch-target）
+    globals.css         # 全局样式入口（Tailwind + HeroUI 导入顺序、dark 变体、--accent 对比度校准、hit-area-44 / safe-pt / safe-pb）
     favicon.ico
   components/
     notepad/            # 'use client' 工作台（Stage 2）
@@ -82,7 +82,7 @@ docs/                   # 准入与校准文档
 
 ## 2. 颜色与主题 token 事实
 
-- token 定义位置：`node_modules/@heroui/styles`（`dist/themes/default/variables.css` 定义 `--background` / `--foreground` / `--surface*` / `--accent` / `--muted` / `--border` / `--success` / `--danger` 等，`dist/themes/shared/theme.css` 映射为 Tailwind `@theme`）。仓库内**不覆盖任何色值**，`src/app/globals.css` 只保留两行 `@import`。
+- token 定义位置：`node_modules/@heroui/styles`（`dist/themes/default/variables.css` 定义 `--background` / `--foreground` / `--surface*` / `--accent` / `--muted` / `--border` / `--success` / `--danger` 等，`dist/themes/shared/theme.css` 映射为 Tailwind `@theme`）。仓库在 `src/app/globals.css` 全局主题块内仅校准 `--accent`（浅/深均由默认 `oklch(0.6204 0.195 253.83)` 调沉至 `oklch(0.515 0.195 253.83)`，使主按钮配 `--snow` 对比度从 3.59:1 提升至 ≥ 5.4:1，满足 B7 WCAG 2.2 AA 4.5:1 要求）及深色 `--accent-soft-foreground`；其余色值沿用 HeroUI 默认，组件内严禁裸色值。
 - 变量命名规则（仓库现状）：无后缀 = 背景/填充色（`--accent`、`--surface`），`-foreground` = 其上的文字色（`--accent-foreground`、`--surface-foreground`）；`--muted` 为次要文字色。
 - 变量到工具类的映射位置：由 `@heroui/styles` 的 `@theme inline` 统一提供，组件里只写工具类：`bg-background`、`text-foreground`、`text-muted`、`bg-surface`、`bg-surface-secondary`、`border-border`、`text-accent`、`text-success`、`text-danger`。
 - 深色模式切换方式：`html` 上切换 `class="dark"` 与 `data-theme="dark"`（两处同步，同时更新 `color-scheme`）；工具栏右侧 `ThemeToggle` 为入口，首屏由 layout 内联脚本应用，`<html>` 带 `suppressHydrationWarning`。
@@ -95,10 +95,10 @@ docs/                   # 准入与校准文档
 - **触控目标的仓库决定**（通用判定口径见 fig-web-frontend-baseline skill B3）：
   - 移动端判定：视口宽度 < 768px 或 `pointer: coarse`，命中其一即按移动端判定。
   - 覆盖范围：所有主要操作按钮与图标按钮（新建 / 删除 / 置顶 / 主题切换 / 保存等）。
-  - 移动端合规机制：唯一允许伪元素热区外扩——控件加 `relative` + `after:absolute after:content-['']`，外扩量 = (44 − 短边)/2；父级不得 `overflow-hidden` 裁掉伪元素。仓库已封装为 `@utility touch-target`（`src/app/globals.css`，40px → 44px，判定口径 = 视口 < 768px 或 `pointer: coarse`），主操作按钮直接加 `touch-target` 类。
+  - 移动端合规机制：唯一允许伪元素热区外扩——控件加 `relative` + 居中 `::after`（`min-width: 2.75rem; min-height: 2.75rem; width: 100%; height: 100%`），父级不得 `overflow-hidden` 裁掉伪元素。因 `@heroui/styles` 已内置同名 `@utility touch-target`（24×24，会覆盖同名自定义类，见 BQB-5 P2-1），仓库改名为 `@utility hit-area-44`（`src/app/globals.css`，判定口径 = 视口 < 768px 或 `pointer: coarse`），所有主操作、图标按钮、搜索清空、筛选标签与标签删除按钮均加 `hit-area-44` 类。
   - 桌面端：沿用 HeroUI 现有尺寸（满足 WCAG 2.2 AA 最小 24×24）。
   - 不新增尺寸 variant；HeroUI 默认 `sm / md / lg` 已覆盖。
-  - **Stage 2 现状**：新建 / 删除 / 置顶 / 主题切换 / 返回等按钮均已加 `touch-target`；桌面端保持 HeroUI 默认尺寸。
+  - **G5 打磨现状**：新建 / 删除 / 置顶 / 主题切换 / 返回 / 搜索清空 / 筛选标签 / 标签删除 / 弹窗按钮均已加 `hit-area-44` 并经 375px + coarse 实证扫描 ≥ 44×44；桌面端保持 HeroUI 默认尺寸。
 
 ## 4. 字号阶梯与字体（本仓库档位）
 
@@ -161,6 +161,7 @@ Stage 2 已验证：1280 与 375 视口均无横向滚动（`scrollWidth === inn
 
 ### 变更记录
 
+- v0.2（2026-12-04）G5 打磨校准：记录 `src/app/globals.css` 的 `--accent` WCAG AA 对比度校准（BQB-5 P2-2）与触控热区 utility 改名 `hit-area-44`（规避 `@heroui/styles` 同名 `touch-target` 冲突，BQB-5 P2-1）。
 - v0.1（2026-12-04）初稿：按仓库实际栈（Next.js 16.5.0 / Tailwind 4.3.5 / HeroUI 3.2.8）校准判定表与档位。
 
 ---

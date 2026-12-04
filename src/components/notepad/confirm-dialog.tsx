@@ -29,20 +29,21 @@ export function ConfirmDialog({
     <AlertDialog.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
       <AlertDialog.Container>
         <AlertDialog.Dialog className="sm:max-w-md">
-          <AlertDialog.CloseTrigger />
+          <AlertDialog.CloseTrigger aria-label="关闭弹窗" className="hit-area-44" />
           <AlertDialog.Header>
             <AlertDialog.Icon status={status} />
             <AlertDialog.Heading>{title}</AlertDialog.Heading>
           </AlertDialog.Header>
           <AlertDialog.Body>{description}</AlertDialog.Body>
           <AlertDialog.Footer>
-            <Button slot="close" variant="tertiary">
+            <Button slot="close" variant="tertiary" className="hit-area-44">
               {cancelLabel}
             </Button>
             <Button
               slot="close"
               variant={status === "danger" ? "danger" : "primary"}
               onPress={onConfirm}
+              className="hit-area-44"
             >
               {confirmLabel}
             </Button>

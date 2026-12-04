@@ -5,25 +5,77 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * 本仓库只使用 HeroUI v3 的语义 token（背景 / 前景 / surface / accent / border 等），
- * 不在此处覆盖色值；主题变量由 @heroui/styles 提供，深色模式通过 html 的 .dark /
- * data-theme="dark" 切换。
+ * 主题语义 token 校准（仅在全局主题块定义，组件只使用语义工具类）：
+ * HeroUI 默认 --accent（oklch 0.6204）配白字 --snow 的实测对比度为 3.59:1，
+ * 低于 WCAG 2.2 AA 正文 4.5:1（BQB-5 P2-2）。
+ * 保持同色相（253.83）与色度（0.195），将明度调沉至 0.515，使浅/深双主题主按钮对比度
+ * 均 ≥ 5.4:1，同时保持深色模式 --accent-soft-foreground 清晰可读。
  */
+@layer base {
+  :root,
+  .light,
+  [data-theme="light"] {
+    --accent: oklch(0.515 0.195 253.83);
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --accent: oklch(0.515 0.195 253.83);
+    --accent-soft-foreground: oklch(0.78 0.14 253.83);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 粗指针触控设备输入字号不低于 16px，避免 iOS Safari 聚焦自动放大页面。 */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 1rem;
+    }
+  }
+}
 
 /*
- * 移动端触控热区外扩（docs/frontend-standards.md §3）：
- * 控件短边不足 44px 时，用伪元素向四周扩 2px（40px → 44px），
- * 判定口径 = 视口 < 768px 或 pointer: coarse。
- * 父级不要加 overflow-hidden 裁掉伪元素。
+ * 移动端触控热区外扩（docs/frontend-standards.md §3 / BQB-5 P2-1）：
+ * 避开 @heroui/styles 内置同名 @utility touch-target（24×24），改名为 hit-area-44。
+ * 判定口径 = 视口 < 768px 或 pointer: coarse；任意短边不足 44px（2.75rem）的控件
+ * 均由居中伪元素外扩至 ≥ 44×44，父级不得使用 overflow-hidden 裁切。
  */
-@utility touch-target {
+@utility hit-area-44 {
   position: relative;
 
   @media (max-width: 767px), (pointer: coarse) {
     &::after {
       content: "";
       position: absolute;
-      inset: -0.125rem;
+      top: 50%;
+      left: 50%;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      width: 100%;
+      height: 100%;
+      transform: translate(-50%, -50%);
     }
   }
+}
+
+/* 刘海/底栏安全区留白（配合 viewport-fit=cover）。 */
+@utility safe-pt {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility safe-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

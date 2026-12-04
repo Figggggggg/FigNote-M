@@ -28,8 +28,10 @@ export function NoteListItem({ note, isSelected, onSelect, onTogglePin }: NoteLi
     <li>
       <div
         className={cn(
-          "flex items-start gap-1 rounded-2xl p-2 transition-colors",
-          isSelected ? "bg-accent-soft" : "hover:bg-surface-secondary",
+          "group flex items-start gap-1.5 rounded-2xl p-2 transition-colors duration-150 ease-out motion-reduce:transition-none",
+          isSelected
+            ? "bg-accent-soft ring-1 ring-accent/25"
+            : "hover:bg-surface-secondary",
         )}
       >
         <button
@@ -37,17 +39,22 @@ export function NoteListItem({ note, isSelected, onSelect, onTogglePin }: NoteLi
           onClick={onSelect}
           aria-current={isSelected ? "true" : undefined}
           className={cn(
-            "flex min-w-0 flex-1 flex-col gap-1 rounded-xl px-1 py-1 text-left text-foreground",
+            "flex min-w-0 flex-1 flex-col gap-1.5 rounded-xl px-1.5 py-1 text-left text-foreground",
+            "transition-opacity duration-150 ease-out active:opacity-80 motion-reduce:transition-none",
             "focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none",
           )}
         >
           <span className="flex min-w-0 items-center gap-1.5">
             {note.pinned && (
-              <Pin aria-hidden="true" className="size-3.5 shrink-0 fill-current text-accent" />
+              <Pin
+                aria-hidden="true"
+                className="size-3.5 shrink-0 fill-current text-accent-soft-foreground"
+              />
             )}
             <span
               className={cn(
-                "truncate text-sm font-medium",
+                "truncate text-sm",
+                isSelected ? "font-semibold" : "font-medium",
                 note.title.trim().length === 0 && "text-muted",
               )}
             >
@@ -57,11 +64,11 @@ export function NoteListItem({ note, isSelected, onSelect, onTogglePin }: NoteLi
           {excerpt.length > 0 && (
             <span className="line-clamp-2 text-xs leading-5 text-muted">{excerpt}</span>
           )}
-          <span className="flex min-w-0 flex-wrap items-center gap-1">
+          <span className="flex min-w-0 flex-wrap items-center gap-1.5 pt-0.5">
             <time
               dateTime={note.updatedAt}
               title={formatAbsoluteTime(note.updatedAt)}
-              className="text-xs text-muted"
+              className="text-xs tabular-nums text-muted"
             >
               {formatRelativeTime(note.updatedAt)}
             </time>
@@ -78,7 +85,10 @@ export function NoteListItem({ note, isSelected, onSelect, onTogglePin }: NoteLi
           variant={note.pinned ? "secondary" : "ghost"}
           aria-label={note.pinned ? `取消置顶：${title}` : `置顶：${title}`}
           onPress={onTogglePin}
-          className="touch-target"
+          className={cn(
+            "hit-area-44 z-10 shrink-0",
+            !note.pinned && "text-muted hover:text-foreground",
+          )}
         >
           <Pin aria-hidden="true" className={note.pinned ? "fill-current" : undefined} />
         </Button>
