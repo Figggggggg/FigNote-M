@@ -1,56 +1,131 @@
 # Multica-demo
 
-Web 端记事本 Demo：Next.js App Router + TypeScript + Tailwind CSS v4 + HeroUI v3。
+一个纯前端的 Web 记事本 Demo：笔记增删改查、搜索与标签筛选、置顶排序、600ms 防抖自动保存、浅色 / 深色主题与响应式布局。数据只保存在浏览器 `localStorage`，无后端、无数据库、无账号体系。
 
-> 本地优先模式（R-026 / R-027）：本仓库仅进行本地 git 开发、验证与合入，远程推送由仓库维护者手动执行。
+技术栈：Next.js App Router + TypeScript + Tailwind CSS v4 + HeroUI v3。
+
+## 功能特性
+
+- **笔记管理**：新建、选中查看、实时编辑标题 / 正文 / 标签；空标题统一显示为「无标题笔记」。
+- **自动保存**：编辑后 600ms 防抖写入 `localStorage`，顶部实时显示「保存中 / 已保存 / 保存失败」；刷新、切到后台或页面卸载前会立即落盘，防抖窗口内的编辑不丢失。
+- **搜索与筛选**：搜索同时匹配标题与正文（忽略大小写与首尾空白），可叠加单标签筛选，列表计数随之联动。
+- **置顶与排序**：置顶优先，同级按更新时间倒序；无结果和列表为空时提供不同的空状态与下一步操作。
+- **标签**：自动 trim、忽略大小写去重，单条笔记最多 5 个标签。
+- **数据持久化**：首次访问自动写入 4 条示例笔记；删除笔记与「重置示例数据」均需二次确认。
+- **状态与恢复**：加载骨架、空态、错误态齐全；本地数据损坏、存储不可用或写入失败（如配额不足）时给出可读提示与重试 / 重置入口，不暴露堆栈、不静默覆盖原数据。
+- **主题**：浅色 / 深色切换，偏好持久化；首屏内联脚本在 React 水合前应用主题，无浅色闪烁；无记录时跟随系统 `prefers-color-scheme`。
+- **响应式与可访问性**：桌面双栏、移动端列表 / 编辑单栏切换；移动端触控热区不小于 44×44；语义化标题层级、图标按钮可访问名称、保存状态与标签提示的 `aria-live` 播报、弹窗焦点管理、键盘可达与 `focus-visible` 焦点样式、`prefers-reduced-motion` 降级。
 
 ## 技术栈
 
-`Next.js@16.5.0 / Tailwind@4.3.5 / HeroUI@3.2.8`（React 19.3.1、TypeScript 5.9、pnpm 10.30.3）
+| 类别 | 选型与版本 |
+|---|---|
+| 框架 | Next.js 16.5.0（App Router、Turbopack） |
+| UI 运行时 | React 19.3.1 / React DOM 19.3.1 |
+| 语言 | TypeScript 5.x（`strict`） |
+| 样式 | Tailwind CSS 4.3.5 + `@tailwindcss/postcss` 4.3.5 |
+| 组件库 | HeroUI v3：`@heroui/react` 3.2.8 + `@heroui/styles` 3.2.8 |
+| 变体与类名合并 | `tailwind-variants` 4.1.0 |
+| 图标 | `lucide-react` 1.87.0 |
+| 单测 | Vitest 5.1.2 + Testing Library + jsdom 31.0.1 |
+| 端到端测试 | Playwright 1.65.2（Chromium） |
+| 包管理器 | pnpm 10.30.3（`packageManager` 字段锁定） |
 
-## 功能
-
-- 笔记新建、选中查看、标题 / 正文 / 标签实时编辑（防抖 600ms 自动保存，保存状态可见）
-- 搜索（标题 + 正文）、标签筛选、置顶与“置顶优先 + 更新时间倒序”排序
-- 删除笔记 / 重置示例数据均需二次确认
-- `localStorage` 本地持久化，首次访问自动加载 4 条种子笔记
-- 空 / 加载 / 错误三状态；桌面双栏与移动端单栏切换；浅色 / 深色主题
+版本以 `package.json` 与 `pnpm-lock.yaml` 为准。
 
 ## 快速开始
 
+前置环境：
+
+- Node.js ≥ 20.9.0（`package.json` 的 `engines`；CI 使用 Node 24）
+- pnpm 10.30.3（`corepack enable` 后由 `packageManager` 字段自动匹配）
+
+在仓库根目录执行：
+
 ```bash
 pnpm install
-pnpm dev          # http://localhost:3100
+pnpm dev
 ```
 
-## 脚本
+打开 <http://localhost:3100>。端口固定为 3100（`dev` / `start` 脚本与 `playwright.config.ts` 一致）。
+
+生产构建预览：
+
+```bash
+pnpm build
+pnpm start   # http://localhost:3100
+```
+
+首次运行端到端测试前，需要安装浏览器：
+
+```bash
+pnpm exec playwright install chromium
+```
+
+## 常用脚本
 
 | 命令 | 说明 |
 |---|---|
-| `pnpm dev` | 开发服务，端口 3100 |
-| `pnpm build` / `pnpm start` | 生产构建 / 生产模式预览（端口 3100） |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | 生成路由类型 + `tsc --noEmit` |
+| `pnpm dev` | 启动开发服务（Turbopack），端口 3100 |
+| `pnpm build` / `pnpm start` | 生产构建 / 生产模式预览，端口 3100 |
+| `pnpm lint` | ESLint（`eslint-config-next`，flat config） |
+| `pnpm typecheck` | `next typegen` 生成路由类型后执行 `tsc --noEmit` |
 | `pnpm test` | Vitest 单测（`src/**/*.test.{ts,tsx}`） |
-| `pnpm test:e2e` | Playwright e2e（`e2e/`，自动拉起 dev server） |
-| `pnpm verify` | 落地门槛：lint → typecheck → test → build（不含 e2e） |
+| `pnpm test:watch` | Vitest 监听模式 |
+| `pnpm test:e2e` | Playwright 端到端测试（`e2e/`，自动拉起 3100 的 dev server） |
+| `pnpm verify` | 本地质量门槛：lint → typecheck → test → build（不含 e2e） |
 
-首次跑 e2e：`pnpm exec playwright install chromium`。
+- Playwright 默认端口 3100，可用 `PORT` 环境变量覆盖；本地已有 dev server 时复用，CI 中不复用。
+- e2e 覆盖 CRUD、搜索 / 标签 / 置顶、持久化与种子重置、错误与恢复、响应式与主题、可访问性键盘走查、最坏情况数据等场景。
 
-## 目录
+## 目录结构
 
 ```
-src/app/          # 路由、根布局、全局样式
-src/components/   # 业务与展示组件（notepad/ 为记事本工作台）
-src/lib/          # 数据模型、本地存储封装、主题与种子数据
-e2e/              # Playwright 用例（归质量审查小队维护）
-docs/             # 准入文档、前端校准层、仓库规则与模板副本
-.github/workflows # 远程 CI 定义（需求方手动 push 后生效）
+src/
+  app/
+    layout.tsx            # 根布局：唯一 <html>/<body>、首屏主题内联脚本、元信息
+    page.tsx              # 路由 / 的服务端外壳，渲染记事本工作台
+    globals.css           # Tailwind + HeroUI 入口、主题 token 校准、触控热区与安全区工具类
+  components/
+    notepad/              # 记事本工作台（客户端组件）
+      notepad-app.tsx     # 状态编排：加载 / 错误 / 就绪、防抖自动保存、删除与重置确认
+      note-list-panel.tsx # 搜索、标签筛选、列表与空态
+      note-list-item.tsx  # 列表项：标题、摘要、相对时间、标签、置顶标识
+      note-editor.tsx     # 标题 / 正文编辑、置顶与删除入口
+      tag-editor.tsx      # 标签增删与校验提示
+      save-status.tsx / theme-toggle.tsx / confirm-dialog.tsx
+      notepad-skeleton.tsx / notepad-error.tsx / empty-state.tsx
+  lib/
+    notes.ts              # Note 模型与纯函数（标签归一化、排序、搜索筛选、时间格式化）
+    note-storage.ts       # localStorage 读写、损坏与写入异常处理
+    seed-notes.ts         # 示例笔记生成（首次访问与重置共用）
+    theme.ts              # 主题读写、DOM 应用与首屏脚本
+e2e/                      # Playwright 用例与黑盒审计脚本
+docs/                     # 交付基线、前端规范与团队协作模板
+.github/workflows/ci.yml  # GitHub Actions：quality + e2e
 ```
+
+路径别名：`@/*` → `src/*`（`tsconfig.json`）。
+
+## 数据存储
+
+| `localStorage` key | 内容 |
+|---|---|
+| `multica-demo:notes:v1` | `{ version: 1, seeded, notes }`，笔记数组 |
+| `multica-demo:theme:v1` | `"light"` 或 `"dark"` |
+| `multica-demo:selected-note:v1` | 最近选中的笔记 id（仅用于恢复编辑上下文） |
+
+- 重置示例数据：使用界面中的「重置示例数据 / 恢复示例数据」入口，或在浏览器开发者工具中删除 `multica-demo:notes:v1` 后刷新。
+- 写入失败（如 `QuotaExceededError`）或数据解析失败时，界面保留原始数据并提供重试 / 重置入口。
 
 ## 文档
 
-- `docs/delivery-baseline.md`：R-020 准入五问（启动 / 测试 / CI / 预览 / 种子数据）
-- `docs/frontend-standards.md`：栈版本、token、目录与档位（仓库校准层）
-- `docs/team-rules.md`：仓库专属规则（R-101 起）
-- `docs/templates/`：换仓库时复制的通用模板副本
+- [`CHANGELOG.md`](CHANGELOG.md)：按日期记录功能与修复。
+- [`docs/delivery-baseline.md`](docs/delivery-baseline.md)：启动、测试、CI、预览、种子数据五问的详细答案与已知环境注意事项。
+- [`docs/frontend-standards.md`](docs/frontend-standards.md)：本仓库的版本结论、目录约定与前端写法校准。
+
+`docs/team-rules.md` 与 `docs/templates/` 为团队协作规则与换仓库模板，不影响应用运行。
+
+## 许可证
+
+本仓库暂未包含 `LICENSE` 文件，公开发布前需由维护者确定许可证类型。
