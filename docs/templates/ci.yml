@@ -1,0 +1,90 @@
+# 交付小队 CI 模板（可复制到任意仓库的 .github/workflows/ci.yml）
+#
+# 复制后按仓库实际栈改三处，其余保持不动：
+#   1. 包管理器：本模板假设 Bun；用 npm / pnpm / yarn 时替换 setup 与安装/运行命令。
+#   2. 默认分支：把 `main` 改成仓库的主分支名。
+#   3. e2e 命令：把 `test:e2e` 改成仓库实际的 e2e 脚本名（没有 e2e 就先删掉 e2e job，
+#      但要在 docs/delivery-baseline.md 第二问里写明"暂无 e2e"及原因）。
+#
+# 判定口径：`quality` 与 `e2e` 都是必须通过的检查（分支保护需人工在仓库设置里开启）。
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: lint / typecheck / test / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: 安装依赖
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: 单测
+        run: bun run test
+
+      - name: 构建
+        run: bun run build
+
+  e2e:
+    name: e2e（Playwright）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: 安装依赖
+        run: bun install --frozen-lockfile
+
+      - name: 安装浏览器
+        run: bunx playwright install --with-deps chromium
+
+      - name: 计时开始
+        run: echo "E2E_START=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: 跑 e2e
+        run: bun run test:e2e
+
+      - name: 记录 e2e 耗时
+        if: always()
+        run: |
+          echo "### e2e 耗时" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 项 | 值 |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 秒 | $(( $(date +%s) - E2E_START )) |" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 失败时上传报告
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+

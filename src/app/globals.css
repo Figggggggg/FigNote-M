@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/*
+ * 本仓库只使用 HeroUI v3 的语义 token（背景 / 前景 / surface / accent / border 等），
+ * 不在此处覆盖色值；主题变量由 @heroui/styles 提供，深色模式通过 html 的 .dark /
+ * data-theme="dark" 切换。
+ */

@@ -42,3 +42,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local agent runtime (auto-managed, not part of the app)
+.multica/
+.opencode/
+AGENTS.md
