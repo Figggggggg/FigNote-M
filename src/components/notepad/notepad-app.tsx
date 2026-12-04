@@ -29,6 +29,33 @@ type MobileView = "list" | "editor";
 
 const AUTO_SAVE_DELAY_MS = 600;
 
+/** 最近一次选中的笔记 id：刷新后回到同一条笔记，避免编辑上下文丢失。 */
+export const SELECTED_NOTE_STORAGE_KEY = "multica-demo:selected-note:v1";
+
+function readStoredSelectedNoteId(): string | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    return window.localStorage.getItem(SELECTED_NOTE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSelectedNoteId(id: string | null): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    if (id === null) {
+      window.localStorage.removeItem(SELECTED_NOTE_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(SELECTED_NOTE_STORAGE_KEY, id);
+    }
+  } catch {
+    // 选中态只是辅助记忆，写入失败不影响笔记数据本身。
+  }
+}
+
 interface NotepadAppProps {
   /** 防抖自动保存延迟，默认 600ms；单测可注入更短延迟。 */
   autoSaveDelayMs?: number;
@@ -116,6 +143,19 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
     [autoSaveDelayMs, clearSaveTimer, persist],
   );
 
+  /**
+   * 立即写入待保存的编辑。
+   *
+   * 防抖只约束正常输入节奏；页面卸载 / 刷新 / 切到后台时若仍有挂起的定时器，
+   * 必须同步落盘，否则防抖窗口内的最新编辑会丢失（AC-4）。
+   */
+  const flushPendingSave = useCallback(() => {
+    if (timerRef.current === null) return;
+
+    clearSaveTimer();
+    persist(notesRef.current);
+  }, [clearSaveTimer, persist]);
+
   const load = useCallback(() => {
     setPhase("loading");
     setLoadError(null);
@@ -129,9 +169,15 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
     }
 
     const loadedNotes = result.data.notes;
+    const storedSelectedId = readStoredSelectedNoteId();
+    const initialSelectedId =
+      storedSelectedId !== null && loadedNotes.some((note) => note.id === storedSelectedId)
+        ? storedSelectedId
+        : (sortNotes(loadedNotes)[0]?.id ?? null);
+
     notesRef.current = loadedNotes;
     setNotes(loadedNotes);
-    setSelectedId(sortNotes(loadedNotes)[0]?.id ?? null);
+    setSelectedId(initialSelectedId);
     setSaveError(null);
     setSaveStatus("saved");
     setPhase("ready");
@@ -143,12 +189,21 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
 
-    return () => {
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-      }
+    const handlePageHide = () => flushPendingSave();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") flushPendingSave();
     };
-  }, [load]);
+
+    window.addEventListener("pagehide", handlePageHide);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      // 组件卸载（含 SPA 内跳转）同样不能丢掉防抖窗口内的编辑。
+      flushPendingSave();
+    };
+  }, [flushPendingSave, load]);
 
   const sortedNotes = useMemo(() => sortNotes(notes), [notes]);
   const availableTags = useMemo(() => collectTags(notes), [notes]);
@@ -175,6 +230,7 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
     setQuery("");
     setActiveTag(null);
     setSelectedId(note.id);
+    writeStoredSelectedNoteId(note.id);
     setMobileView("editor");
     commitNotes([note, ...notesRef.current], { immediate: true });
   }, [commitNotes]);
@@ -204,6 +260,7 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
 
   const handleSelectNote = useCallback((id: string) => {
     setSelectedId(id);
+    writeStoredSelectedNoteId(id);
     setMobileView("editor");
   }, []);
 
@@ -214,6 +271,7 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
     const nextSelection = sortNotes(remaining)[0]?.id ?? null;
 
     setSelectedId(nextSelection);
+    writeStoredSelectedNoteId(nextSelection);
     setMobileView(nextSelection === null ? "list" : "editor");
     commitNotes(remaining, { immediate: true });
     setDeleteOpen(false);
@@ -232,9 +290,11 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
     }
 
     const seededNotes = result.data.notes;
+    const firstSeedId = sortNotes(seededNotes)[0]?.id ?? null;
     notesRef.current = seededNotes;
     setNotes(seededNotes);
-    setSelectedId(sortNotes(seededNotes)[0]?.id ?? null);
+    setSelectedId(firstSeedId);
+    writeStoredSelectedNoteId(firstSeedId);
     setQuery("");
     setActiveTag(null);
     setSaveError(null);
@@ -318,7 +378,7 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
               role="region"
               aria-label="笔记列表"
               className={cn(
-                "w-full md:h-full md:w-80 md:shrink-0 lg:w-96",
+                "w-full min-w-0 md:h-full md:w-80 md:shrink-0 lg:w-96",
                 mobileView === "editor" && "hidden md:block",
               )}
             >
@@ -343,7 +403,7 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
               role="region"
               aria-label="笔记编辑器"
               className={cn(
-                "flex-1 md:h-full",
+                "min-w-0 flex-1 md:h-full",
                 mobileView === "list" && "hidden md:block",
               )}
             >

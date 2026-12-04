@@ -90,8 +90,10 @@ export function NoteEditor({
           <TextArea rows={14} placeholder="开始写点什么…" className="min-h-64 w-full" />
         </TextField>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-          <span>编辑：{title}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <span className="max-w-full min-w-0 truncate" title={title}>
+            编辑：{title}
+          </span>
           <span>创建于 {formatAbsoluteTime(note.createdAt)}</span>
           <span>更新于 {formatAbsoluteTime(note.updatedAt)}</span>
         </div>

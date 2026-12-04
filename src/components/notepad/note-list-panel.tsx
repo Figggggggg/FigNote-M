@@ -89,8 +89,10 @@ export function NoteListPanel({
                   全部
                 </Tag>
                 {availableTags.map((tag) => (
-                  <Tag key={tag} id={tag} textValue={tag}>
-                    {tag}
+                  <Tag key={tag} id={tag} textValue={tag} className="max-w-full">
+                    <span className="truncate" title={tag}>
+                      {tag}
+                    </span>
                   </Tag>
                 ))}
               </TagGroup.List>

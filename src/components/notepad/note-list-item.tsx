@@ -57,7 +57,7 @@ export function NoteListItem({ note, isSelected, onSelect, onTogglePin }: NoteLi
           {excerpt.length > 0 && (
             <span className="line-clamp-2 text-xs leading-5 text-muted">{excerpt}</span>
           )}
-          <span className="flex flex-wrap items-center gap-1">
+          <span className="flex min-w-0 flex-wrap items-center gap-1">
             <time
               dateTime={note.updatedAt}
               title={formatAbsoluteTime(note.updatedAt)}
@@ -66,8 +66,8 @@ export function NoteListItem({ note, isSelected, onSelect, onTogglePin }: NoteLi
               {formatRelativeTime(note.updatedAt)}
             </time>
             {note.tags.map((tag) => (
-              <Chip key={tag} size="sm" variant="soft">
-                {tag}
+              <Chip key={tag} size="sm" variant="soft" className="max-w-full" title={tag}>
+                <Chip.Label className="truncate">{tag}</Chip.Label>
               </Chip>
             ))}
           </span>
