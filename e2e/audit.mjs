@@ -12,7 +12,7 @@ const BASE = "http://localhost:3100";
 const OUT = "test-results/review";
 mkdirSync(OUT, { recursive: true });
 
-const THEME_KEY = "multica-demo:theme:v1";
+const THEME_KEY = "fignote:theme:v1";
 const report = {};
 
 const browser = await chromium.launch();

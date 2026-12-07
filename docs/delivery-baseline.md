@@ -1,6 +1,6 @@
 # 交付基线（Delivery Baseline）— R-020 准入五问
 
-仓库：Multica-demo｜校准日期：2026-12-04｜阶段：Stage 2 记事本核心功能（`feat/notepad-demo`）
+仓库：FigNote｜校准日期：2026-12-04｜阶段：Stage 2 记事本核心功能（`feat/notepad-demo`）
 栈判定首行：`Next.js@16.5.0 / Tailwind@4.3.5 / HeroUI@3.2.8`
 
 本文件按 `R-020` 逐条回答仓库准入五问。换仓库或栈升级时**答案必须重写**，不要复制其他仓库的结论。
@@ -53,11 +53,11 @@ pnpm run verify     # = lint && typecheck && test && build
 ## 5. 种子数据怎么来、怎么重置
 
 - **种子常量**：`src/lib/seed-notes.ts` 的 `createSeedNotes()`，生成 4 条示例笔记（覆盖置顶、多标签、中英文与较长文本），时间以调用时刻为基准回溯，保证排序与“相对时间”可读。
-- **首次写入**：`src/lib/note-storage.ts` 的 `loadNotes()` 在 `multica-demo:notes:v1` 不存在时自动写入种子数据（`seeded: true`）。
+- **首次写入**：`src/lib/note-storage.ts` 的 `loadNotes()` 在 `fignote:notes:v1` 不存在时自动写入种子数据（`seeded: true`）。
 - **重置方式**（两种都可用）：
   1. UI 入口「重置示例数据 / 恢复示例数据」：HeroUI `AlertDialog` 二次确认，覆盖当前所有笔记后恢复 4 条种子笔记；
-  2. 手工：DevTools → Application → Local Storage 删除 `multica-demo:notes:v1`（或执行 `localStorage.removeItem('multica-demo:notes:v1')`）后刷新。
-- **主题偏好**：`multica-demo:theme:v1`（`'light' | 'dark'`），由 `src/lib/theme.ts` 读写；无记录时跟随系统 `prefers-color-scheme`。
+  2. 手工：DevTools → Application → Local Storage 删除 `fignote:notes:v1`（或执行 `localStorage.removeItem('fignote:notes:v1')`）后刷新。
+- **主题偏好**：`fignote:theme:v1`（`'light' | 'dark'`），由 `src/lib/theme.ts` 读写；无记录时跟随系统 `prefers-color-scheme`。
 - **损坏与写入失败**：`src/lib/note-storage.ts` 捕获 JSON 解析损坏、结构/版本不符与写入异常（含 `QuotaExceededError`），返回结构化错误；错误态提供「重试读取 / 重试保存」与「重置示例数据」，不暴露堆栈。
 - **单测覆盖**：`src/lib/note-storage.test.ts`、`src/lib/notes.test.ts`、`src/lib/theme.test.ts`。
 

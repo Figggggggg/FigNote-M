@@ -109,7 +109,7 @@ test.describe("AC-3 列表管理、搜索与置顶", () => {
       "灵感碎片",
     ]);
     const store = await page.evaluate(() =>
-      JSON.parse(window.localStorage.getItem("multica-demo:notes:v1") ?? "{}"),
+      JSON.parse(window.localStorage.getItem("fignote:notes:v1") ?? "{}"),
     );
     expect(store.notes.find((n: { title: string }) => n.title === "Grocery list").pinned).toBe(true);
 

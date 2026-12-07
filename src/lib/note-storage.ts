@@ -2,8 +2,8 @@
  * localStorage 封装：读取 / 保存 / 重置种子数据 / 主题偏好。
  *
  * 契约（父 issue BQB-2）：
- * - 笔记 key：`multica-demo:notes:v1`，payload = { version: 1, seeded, notes }
- * - 主题 key：`multica-demo:theme:v1`，值为 'light' | 'dark'
+ * - 笔记 key：`fignote:notes:v1`，payload = { version: 1, seeded, notes }
+ * - 主题 key：`fignote:theme:v1`，值为 'light' | 'dark'
  *
  * 所有操作返回结构化结果，绝不抛出未捕获异常；
  * 解析损坏、存储不可用、写入失败（含 QuotaExceededError）都有明确错误码与可读文案。

@@ -30,7 +30,7 @@ type MobileView = "list" | "editor";
 const AUTO_SAVE_DELAY_MS = 600;
 
 /** 最近一次选中的笔记 id：刷新后回到同一条笔记，避免编辑上下文丢失。 */
-export const SELECTED_NOTE_STORAGE_KEY = "multica-demo:selected-note:v1";
+export const SELECTED_NOTE_STORAGE_KEY = "fignote:selected-note:v1";
 
 function readStoredSelectedNoteId(): string | null {
   if (typeof window === "undefined") return null;
@@ -351,7 +351,7 @@ export function NotepadApp({ autoSaveDelayMs = AUTO_SAVE_DELAY_MS }: NotepadAppP
                 <NotebookPen aria-hidden="true" className="size-4 sm:size-5" />
               </span>
               <div className="min-w-0">
-                <h1 className="truncate text-base font-semibold tracking-tight">Multica 记事本</h1>
+                <h1 className="truncate text-base font-semibold tracking-tight">FigNote</h1>
                 <p className="hidden text-xs text-muted md:block">
                   本地优先 · 自动保存到浏览器
                 </p>

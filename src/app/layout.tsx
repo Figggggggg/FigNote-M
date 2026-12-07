@@ -5,8 +5,8 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Multica 记事本 Demo",
-  description: "基于 Next.js App Router 与 HeroUI v3 的 Web 端记事本 Demo",
+  title: "FigNote",
+  description: "基于 Next.js App Router 与 HeroUI v3 的纯前端本地记事本",
 };
 
 export const viewport: Viewport = {

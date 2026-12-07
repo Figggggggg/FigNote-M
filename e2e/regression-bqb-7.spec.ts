@@ -24,8 +24,8 @@ import {
   saveStatus,
 } from "./helpers";
 
-const SELECTED_KEY = "multica-demo:selected-note:v1";
-const THEME_KEY = "multica-demo:theme:v1";
+const SELECTED_KEY = "fignote:selected-note:v1";
+const THEME_KEY = "fignote:theme:v1";
 const LONG_TITLE = "A".repeat(500);
 const LONG_TAG = "T".repeat(200);
 const LONG_CONTENT = `开头标记。${"很长的正文内容没有断行".repeat(1000)}结尾标记`;

@@ -6,8 +6,6 @@
 
 技术栈：Next.js App Router + TypeScript + Tailwind CSS v4 + HeroUI v3。
 
-> 仓库原名 Multica-demo；为保持已有本地数据兼容，`localStorage` key 仍沿用 `multica-demo:` 前缀。
-
 ## 功能特性
 
 - **笔记管理**：新建、选中查看、实时编辑标题 / 正文 / 标签；空标题统一显示为「无标题笔记」。
@@ -120,11 +118,11 @@ docs/                     # 交付基线、前端规范与团队协作模板
 
 | `localStorage` key | 内容 |
 |---|---|
-| `multica-demo:notes:v1` | `{ version: 1, seeded, notes }`，笔记数组 |
-| `multica-demo:theme:v1` | `"light"` 或 `"dark"` |
-| `multica-demo:selected-note:v1` | 最近选中的笔记 id（仅用于恢复编辑上下文） |
+| `fignote:notes:v1` | `{ version: 1, seeded, notes }`，笔记数组 |
+| `fignote:theme:v1` | `"light"` 或 `"dark"` |
+| `fignote:selected-note:v1` | 最近选中的笔记 id（仅用于恢复编辑上下文） |
 
-- 重置示例数据：使用界面中的「重置示例数据 / 恢复示例数据」入口，或在浏览器开发者工具中删除 `multica-demo:notes:v1` 后刷新。
+- 重置示例数据：使用界面中的「重置示例数据 / 恢复示例数据」入口，或在浏览器开发者工具中删除 `fignote:notes:v1` 后刷新。
 - 写入失败（如 `QuotaExceededError`）或数据解析失败时，界面保留原始数据并提供重试 / 重置入口。
 - 清除浏览器站点数据会同时删除笔记与主题偏好；项目不收集、不上传任何内容。
 

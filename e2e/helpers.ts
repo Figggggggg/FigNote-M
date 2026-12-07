@@ -4,8 +4,8 @@
  */
 import { expect, type Page } from "@playwright/test";
 
-export const NOTES_KEY = "multica-demo:notes:v1";
-export const THEME_KEY = "multica-demo:theme:v1";
+export const NOTES_KEY = "fignote:notes:v1";
+export const THEME_KEY = "fignote:theme:v1";
 
 export interface TestNote {
   id: string;

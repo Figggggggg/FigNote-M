@@ -168,7 +168,7 @@ Stage 2 已验证：1280 与 375 视口均无横向滚动（`scrollWidth === inn
 
 ## 附录 A：当前栈事实（不要当成长期约定，栈变了就改）
 
-校准日期：2026-12-04｜校准对象：Multica-demo @ `feat/notepad-demo`（Stage 2 核心功能）
+校准日期：2026-12-04｜校准对象：FigNote @ `feat/notepad-demo`（Stage 2 核心功能）
 
 | 项目 | 事实 | 证据 |
 |---|---|---|

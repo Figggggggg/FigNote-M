@@ -37,7 +37,7 @@ test("文档语言与标题层级：lang=zh-CN，唯一 h1", async ({ page }) =>
   await gotoApp(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Multica 记事本");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("FigNote");
 });
 
 test("键盘走查：Tab 可达搜索与新建，Enter 选中列表项", async ({ page }) => {

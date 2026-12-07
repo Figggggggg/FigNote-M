@@ -20,7 +20,7 @@ export function NotepadErrorView({ error, onRetry, onResetRequest }: NotepadErro
           <span className="flex size-9 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-soft-foreground">
             <NotebookPen aria-hidden="true" className="size-5" />
           </span>
-          <h1 className="truncate text-base font-semibold tracking-tight">Multica 记事本</h1>
+          <h1 className="truncate text-base font-semibold tracking-tight">FigNote</h1>
         </div>
       </header>
 

@@ -5,8 +5,8 @@
  * 本文件不访问浏览器 API，便于被组件与单测直接复用。
  */
 
-export const NOTES_STORAGE_KEY = "multica-demo:notes:v1";
-export const THEME_STORAGE_KEY = "multica-demo:theme:v1";
+export const NOTES_STORAGE_KEY = "fignote:notes:v1";
+export const THEME_STORAGE_KEY = "fignote:theme:v1";
 export const NOTE_STORE_VERSION = 1 as const;
 export const MAX_TAGS_PER_NOTE = 5;
 export const UNTITLED_NOTE_LABEL = "无标题笔记";

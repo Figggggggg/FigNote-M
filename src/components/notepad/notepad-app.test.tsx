@@ -21,7 +21,7 @@ async function renderReady() {
   const user = userEvent.setup();
   renderApp();
 
-  await screen.findByRole("heading", { name: "Multica 记事本" });
+  await screen.findByRole("heading", { name: "FigNote" });
   const list = screen.getByRole("region", { name: "笔记列表" });
   await waitFor(() => expect(within(list).getAllByRole("listitem")).toHaveLength(4));
 
@@ -168,7 +168,7 @@ describe("NotepadApp", () => {
     const user = userEvent.setup();
     renderApp();
 
-    await screen.findByRole("heading", { name: "Multica 记事本" });
+    await screen.findByRole("heading", { name: "FigNote" });
     const list = screen.getByRole("region", { name: "笔记列表" });
 
     expect(await within(list).findByText("还没有笔记")).toBeInTheDocument();
@@ -207,7 +207,7 @@ describe("NotepadApp", () => {
     const dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "重置示例数据" }));
 
-    await screen.findByRole("heading", { name: "Multica 记事本" });
+    await screen.findByRole("heading", { name: "FigNote" });
     const list = screen.getByRole("region", { name: "笔记列表" });
     await waitFor(() => expect(within(list).getAllByRole("listitem")).toHaveLength(4));
     expect(screen.getByTestId("save-status")).toHaveTextContent("已保存");
@@ -247,7 +247,7 @@ describe("防抖窗口内的落盘兜底（AC-4）", () => {
     const user = userEvent.setup();
     const view = render(<NotepadApp autoSaveDelayMs={PENDING_DEBOUNCE_MS} />);
 
-    await screen.findByRole("heading", { name: "Multica 记事本" });
+    await screen.findByRole("heading", { name: "FigNote" });
     await user.click(screen.getByRole("button", { name: "新建笔记" }));
 
     const editor = screen.getByRole("region", { name: "笔记编辑器" });
@@ -297,7 +297,7 @@ describe("防抖窗口内的落盘兜底（AC-4）", () => {
     const user = userEvent.setup();
     const view = render(<NotepadApp autoSaveDelayMs={20} />);
 
-    await screen.findByRole("heading", { name: "Multica 记事本" });
+    await screen.findByRole("heading", { name: "FigNote" });
     const list = screen.getByRole("region", { name: "笔记列表" });
     await user.click(within(list).getByRole("button", { name: /^Grocery list/ }));
 

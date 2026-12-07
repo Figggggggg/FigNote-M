@@ -11,7 +11,7 @@ test("首页返回 200，记事本工作台与种子笔记可用", async ({ page
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
 
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Multica 记事本");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("FigNote");
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByRole("button", { name: "新建笔记" })).toBeVisible();
 
