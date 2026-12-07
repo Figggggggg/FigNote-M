@@ -1,8 +1,12 @@
-# Multica-demo
+# FigNote
 
-一个纯前端的 Web 记事本 Demo：笔记增删改查、搜索与标签筛选、置顶排序、600ms 防抖自动保存、浅色 / 深色主题与响应式布局。数据只保存在浏览器 `localStorage`，无后端、无数据库、无账号体系。
+一个纯前端的 Web 记事本 Demo：笔记增删改查、搜索与标签筛选、置顶排序、600ms 防抖自动保存、浅色 / 深色主题与响应式布局。
+
+数据只保存在浏览器 `localStorage`：**无后端、无数据库、无账号体系、无遥测**。打开即用，刷新不丢。
 
 技术栈：Next.js App Router + TypeScript + Tailwind CSS v4 + HeroUI v3。
+
+> 仓库原名 Multica-demo；为保持已有本地数据兼容，`localStorage` key 仍沿用 `multica-demo:` 前缀。
 
 ## 功能特性
 
@@ -35,10 +39,13 @@
 
 ## 快速开始
 
-前置环境：
+### 环境要求
 
 - Node.js ≥ 20.9.0（`package.json` 的 `engines`；CI 使用 Node 24）
 - pnpm 10.30.3（`corepack enable` 后由 `packageManager` 字段自动匹配）
+- 支持 `localStorage` 与现代 CSS 的桌面 / 移动浏览器
+
+### 安装与开发
 
 在仓库根目录执行：
 
@@ -49,14 +56,16 @@ pnpm dev
 
 打开 <http://localhost:3100>。端口固定为 3100（`dev` / `start` 脚本与 `playwright.config.ts` 一致）。
 
-生产构建预览：
+### 生产构建预览
 
 ```bash
 pnpm build
 pnpm start   # http://localhost:3100
 ```
 
-首次运行端到端测试前，需要安装浏览器：
+### 端到端测试准备
+
+首次运行 Playwright 前需要安装浏览器：
 
 ```bash
 pnpm exec playwright install chromium
@@ -117,6 +126,15 @@ docs/                     # 交付基线、前端规范与团队协作模板
 
 - 重置示例数据：使用界面中的「重置示例数据 / 恢复示例数据」入口，或在浏览器开发者工具中删除 `multica-demo:notes:v1` 后刷新。
 - 写入失败（如 `QuotaExceededError`）或数据解析失败时，界面保留原始数据并提供重试 / 重置入口。
+- 清除浏览器站点数据会同时删除笔记与主题偏好；项目不收集、不上传任何内容。
+
+## 测试与 CI
+
+- 单测位于 `src/**/*.test.{ts,tsx}`，覆盖笔记纯函数、存储异常与主要交互。
+- e2e 位于 `e2e/`，由 Playwright 驱动；`e2e/audit.mjs` 为黑盒审计脚本。
+- GitHub Actions（`.github/workflows/ci.yml`）在 push 到 `main` 与 PR 时运行：`lint` → `typecheck` → `test` → `build`，随后运行 Playwright e2e（Chromium），失败时上传报告。
+
+提交前建议本地执行 `pnpm verify`；改动涉及界面或存储行为时再跑 `pnpm test:e2e`。
 
 ## 文档
 
@@ -124,8 +142,16 @@ docs/                     # 交付基线、前端规范与团队协作模板
 - [`docs/delivery-baseline.md`](docs/delivery-baseline.md)：启动、测试、CI、预览、种子数据五问的详细答案与已知环境注意事项。
 - [`docs/frontend-standards.md`](docs/frontend-standards.md)：本仓库的版本结论、目录约定与前端写法校准。
 
-`docs/team-rules.md` 与 `docs/templates/` 为团队协作规则与换仓库模板，不影响应用运行。
+`docs/team-rules.md` 与 `docs/templates/` 是仓库维护用的团队协作模板，与应用运行无关，可按需删除或替换。
+
+## 贡献
+
+欢迎通过 Issue 反馈问题、提出建议，或提交 Pull Request。提交前请：
+
+1. 保持改动聚焦，遵循现有目录与命名约定；
+2. 确保 `pnpm verify` 通过，界面相关改动补充或更新对应测试；
+3. 在 PR 描述中说明改动动机、实现方式与验证步骤。
 
 ## 许可证
 
-本仓库暂未包含 `LICENSE` 文件，公开发布前需由维护者确定许可证类型。
+本项目基于 [MIT License](LICENSE) 开源，Copyright (c) 2026 FigNote contributors。
